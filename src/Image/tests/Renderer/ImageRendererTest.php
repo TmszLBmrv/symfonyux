@@ -107,6 +107,43 @@ final class ImageRendererTest extends TestCase
         self::assertSame('cover', $rendered->imgAttributes['style']['object-fit']);
     }
 
+    public function testAnUnstyledImageHasNoLayoutStyleButKeepsItsDimensionsAndSrcset(): void
+    {
+        $rendered = $this->renderer()->render('hero.jpg', '', new RenderOptions(width: 800, height: 450, unstyled: true));
+
+        self::assertArrayNotHasKey('style', $rendered->imgAttributes);
+        self::assertSame('800', $rendered->imgAttributes['width']);
+        self::assertSame('450', $rendered->imgAttributes['height']);
+        self::assertSame('(min-width: 800px) 800px, 100vw', $rendered->imgAttributes['sizes']);
+        self::assertStringContainsString('800w', $rendered->imgAttributes['srcset']);
+    }
+
+    public function testAnUnstyledImageStillAsksTheProviderForTheRequestedFit(): void
+    {
+        $rendered = $this->renderer()->render('hero.jpg', '', new RenderOptions(width: 400, height: 400, fit: Fit::Contain, unstyled: true));
+
+        self::assertArrayNotHasKey('style', $rendered->imgAttributes);
+        self::assertStringContainsString('fit=contain', $rendered->imgAttributes['src']);
+    }
+
+    public function testAnUnstyledPictureHasNoLayoutStyle(): void
+    {
+        $rendered = $this->renderer()->renderPicture('hero.jpg', '', new RenderOptions(width: 800, unstyled: true));
+
+        self::assertNotSame([], $rendered->sources);
+        self::assertArrayNotHasKey('style', $rendered->imgAttributes);
+    }
+
+    public function testTheNullProviderRendersAnUnstyledImageWithoutALayoutStyle(): void
+    {
+        $renderer = new ImageRenderer(new NullProvider(), new LayoutResolver());
+
+        $rendered = $renderer->render('/uploads/hero.jpg', 'Hero', new RenderOptions(width: 800, height: 450, unstyled: true));
+
+        self::assertArrayNotHasKey('style', $rendered->imgAttributes);
+        self::assertSame('800', $rendered->imgAttributes['width']);
+    }
+
     public function testAnImageIsOnlyLazyLoadedByDefault(): void
     {
         $rendered = $this->renderer()->render('hero.jpg', '', new RenderOptions(width: 800));
@@ -360,6 +397,16 @@ final class ImageRendererTest extends TestCase
 
         self::assertSame('/uploads/hero.jpg', $rendered->imgAttributes['src']);
         self::assertSame('200', $rendered->imgAttributes['width']);
+    }
+
+    public function testAPresetKeepsTheImageUnstyled(): void
+    {
+        $renderer = new ImageRenderer(new FakeProvider(), new LayoutResolver(), presets: new ImagePresets(['thumbnail' => ['width' => 200, 'height' => 200]]));
+
+        $rendered = $renderer->render('hero.jpg', '', new RenderOptions(preset: 'thumbnail', unstyled: true));
+
+        self::assertSame('200', $rendered->imgAttributes['width']);
+        self::assertArrayNotHasKey('style', $rendered->imgAttributes);
     }
 
     public function testAnUnknownPresetIsRejected(): void

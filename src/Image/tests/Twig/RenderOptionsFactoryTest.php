@@ -42,7 +42,7 @@ final class RenderOptionsFactoryTest extends TestCase
     public function testAnUnknownOptionKeyFailsClearly(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown image option "class": expected one of "layout", "width", "height", "fit", "format", "quality", "priority", "objectFit", "breakpoints", "operations", "preset".');
+        $this->expectExceptionMessage('Unknown image option "class": expected one of "layout", "width", "height", "fit", "format", "quality", "priority", "objectFit", "breakpoints", "operations", "preset", "unstyled".');
 
         RenderOptionsFactory::createFromArray(['width' => 400, 'class' => 'rounded']);
     }
@@ -78,6 +78,12 @@ final class RenderOptionsFactoryTest extends TestCase
         self::assertSame('thumbnail', $options->preset);
         self::assertSame(300, $options->width);
         self::assertSame(Fit::Contain, $options->fit);
+    }
+
+    public function testTheOptionsArrayAcceptsUnstyled(): void
+    {
+        self::assertTrue(RenderOptionsFactory::createFromArray(['width' => 800, 'unstyled' => true])->unstyled);
+        self::assertFalse(RenderOptionsFactory::createFromArray(['width' => 800])->unstyled);
     }
 
     public function testTheOptionsArrayAcceptsAPreset(): void

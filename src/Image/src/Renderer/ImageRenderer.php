@@ -112,7 +112,9 @@ final class ImageRenderer implements ImageRendererInterface
         if (null !== $options->height) {
             $attributes['height'] = (string) $options->height;
         }
-        $attributes['style'] = $this->layoutResolver->style($options->layout, $options->width, $options->height, $options->objectFit ?? $options->fit?->value ?? 'cover');
+        if (!$options->unstyled) {
+            $attributes['style'] = $this->layoutResolver->style($options->layout, $options->width, $options->height, $options->objectFit ?? $options->fit?->value ?? 'cover');
+        }
 
         return $attributes;
     }
@@ -179,6 +181,7 @@ final class ImageRenderer implements ImageRendererInterface
             $options->objectFit,
             $options->breakpoints,
             $transformation['operations'],
+            unstyled: $options->unstyled,
         );
     }
 }

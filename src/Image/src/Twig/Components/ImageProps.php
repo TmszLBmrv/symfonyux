@@ -57,6 +57,8 @@ trait ImageProps
 
     public ?string $preset = null;
 
+    public bool $unstyled = false;
+
     /**
      * @param array<string, mixed> $attributes
      *
@@ -82,6 +84,7 @@ trait ImageProps
             breakpoints: $this->breakpoints,
             operations: $this->operations,
             preset: $this->preset,
+            unstyled: $this->unstyled,
         );
     }
 }

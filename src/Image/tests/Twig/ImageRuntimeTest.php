@@ -138,6 +138,14 @@ final class ImageRuntimeTest extends KernelTestCase
         self::assertStringContainsString('border-radius: 8px', $html);
     }
 
+    public function testTheUnstyledOptionLeavesTheStyleAttributeOut(): void
+    {
+        $html = $this->renderFunction('/hero.jpg', '', ['width' => 800, 'height' => 450, 'unstyled' => true]);
+
+        self::assertStringNotContainsString('style=', $html);
+        self::assertStringContainsString('width="800"', $html);
+    }
+
     public function testACallerSizesOverridesEverySourceAndTheImgInThePictureBranch(): void
     {
         $html = $this->renderPictureFunction('/hero.jpg', '', ['width' => 800], ['sizes' => '50vw']);

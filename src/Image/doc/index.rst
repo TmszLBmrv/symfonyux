@@ -122,6 +122,7 @@ Prop            Type                              Default
 ``breakpoints`` ``int[]|null``                    the ``resolutions`` option
 ``operations``  ``array<string, array>``          ``{}``
 ``preset``      ``string|null``                   ``null``
+``unstyled``    ``bool``                          ``false``
 =============== ================================= ================================
 
 ``layout`` and its ``breakpoints``, ``sizes`` and generated ``style`` are
@@ -131,6 +132,9 @@ image only gets ``loading="lazy"``.
 
 ``preset`` applies a named set of transformations from the configuration (see
 :ref:`The presets option <image_presets>`).
+
+``unstyled`` leaves the generated layout ``style`` out (see
+:ref:`Styling the image yourself <image_unstyled>`).
 
 .. caution::
 
@@ -384,8 +388,9 @@ In PHP, pass the preset name to ``ImageUrlGenerator::generate()``, or to the
     $image = $this->imageRenderer->render('/uploads/hero.jpg', 'Hero', new RenderOptions(preset: 'thumbnail'));
 
 A preset holds only ``width``, ``height``, ``fit``, ``format``, ``quality`` and
-``operations``. ``layout``, ``breakpoints``, ``object-fit`` and ``priority``
-describe where the image sits on the page, so they stay in the template.
+``operations``. ``layout``, ``breakpoints``, ``object-fit``, ``priority`` and
+``unstyled`` describe where the image sits on the page, so they stay in the
+template.
 
 A value set in the template, or passed to ``ImageUrlGenerator::generate()``,
 wins over the preset's value. Each value is replaced on its own. For example,
@@ -451,6 +456,37 @@ candidate several times too wide. Pass your own ``sizes`` there:
 
 ``object-fit`` overrides the value derived from ``fit``. It defaults to the
 ``fit`` value itself, or to ``cover`` when no ``fit`` applies.
+
+.. _image_unstyled:
+
+Styling the image yourself
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The generated ``style`` is an inline attribute, so it wins over every rule of
+your stylesheets that does not use ``!important``. That suits an application
+without styles of its own for images, not one whose stylesheets already size
+them, change their size with media or container queries, or crop them with
+``object-fit``: there, the inline ``width``, ``max-width`` or ``object-fit``
+silently overrides those rules.
+
+Set ``unstyled`` to leave the ``style`` attribute out:
+
+.. code-block:: html+twig
+
+    <twig:ux:image src="/uploads/avatar.jpg" alt="Avatar" width="64" height="64" class="avatar" unstyled />
+
+    {{ ux_image('/uploads/avatar.jpg', 'Avatar', {width: 64, height: 64, unstyled: true}, {class: 'avatar'}) }}
+
+The ``layout`` still decides the ``srcset`` candidates and the ``sizes``
+attribute, ``fit`` still reaches the provider, and the ``width`` and ``height``
+attributes are still rendered, so the browser keeps reserving the image's box
+before it loads. Your stylesheet then decides how large the image is drawn.
+Give it ``height: auto`` wherever it only sets a width: the ``height``
+attribute is otherwise taken as the image's CSS height. When ``fit`` is
+``contain``, set a matching ``object-fit`` too, or the browser may crop the
+image the provider was asked to keep whole.
+
+A caller-supplied ``style`` is still rendered on an unstyled image.
 
 .. _image_resolution_ladder:
 

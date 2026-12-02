@@ -86,6 +86,31 @@ final class ImageComponentTest extends KernelTestCase
         self::assertStringContainsString('border-radius: 8px', $html);
     }
 
+    public function testTheUnstyledPropLeavesTheStyleAttributeOut(): void
+    {
+        $html = $this->renderComponent(['src' => '/hero.jpg', 'alt' => '', 'width' => 800, 'height' => 450, 'unstyled' => true]);
+
+        self::assertStringNotContainsString('style=', $html);
+        self::assertStringContainsString('width="800"', $html);
+        self::assertStringContainsString('height="450"', $html);
+    }
+
+    public function testAnUnstyledImageStillRendersACallerStyle(): void
+    {
+        $html = $this->renderComponent(['src' => '/hero.jpg', 'alt' => '', 'width' => 800, 'height' => 450, 'unstyled' => true, 'style' => 'border-radius: 8px']);
+
+        self::assertStringContainsString('style="border-radius: 8px;"', $html);
+        self::assertStringNotContainsString('aspect-ratio', $html);
+    }
+
+    public function testThePictureComponentAcceptsTheUnstyledProp(): void
+    {
+        $html = $this->renderComponent(['src' => '/hero.jpg', 'alt' => '', 'width' => 800, 'unstyled' => true], component: 'ux:picture');
+
+        self::assertStringStartsWith('<picture>', $html);
+        self::assertStringNotContainsString('style=', $html);
+    }
+
     public function testACallerSizesOverridesEverySourceAndTheImgInThePictureBranch(): void
     {
         $html = $this->renderComponent(['src' => '/hero.jpg', 'alt' => '', 'width' => 800, 'sizes' => '50vw'], component: 'ux:picture');

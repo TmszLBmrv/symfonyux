@@ -31,6 +31,7 @@ final class RenderOptions
      * @param list<int>|null                       $breakpoints
      * @param array<string, array<string, scalar>> $operations
      * @param string|null                          $preset      the name of a "ux_image.presets" entry, applied by the renderer
+     * @param bool                                 $unstyled    leaves the layout "style" out, for an application that styles its images itself
      */
     public function __construct(
         public readonly Layout $layout = Layout::Constrained,
@@ -44,6 +45,7 @@ final class RenderOptions
         ?array $breakpoints = null,
         public readonly array $operations = [],
         public readonly ?string $preset = null,
+        public readonly bool $unstyled = false,
     ) {
         foreach (['width' => $width, 'height' => $height] as $name => $value) {
             if (null !== $value && $value < 1) {

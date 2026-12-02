@@ -60,6 +60,7 @@ final class RenderOptionsFactory
         ?array $breakpoints = null,
         array $operations = [],
         ?string $preset = null,
+        bool $unstyled = false,
     ): RenderOptions {
         return new RenderOptions(
             layout: self::layout($layout),
@@ -73,6 +74,7 @@ final class RenderOptionsFactory
             breakpoints: $breakpoints,
             operations: $operations,
             preset: $preset,
+            unstyled: $unstyled,
         );
     }
 
